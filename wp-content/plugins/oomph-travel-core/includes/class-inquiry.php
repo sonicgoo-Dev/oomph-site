@@ -642,11 +642,7 @@ final class Inquiry {
 
 		$reference = self::reference( $post_id );
 		$about     = self::about( $d );
-		$subject   = sprintf(
-			/* translators: %s: reference, e.g. OT-123. */
-			__( 'Your trip request is with Eric (%s)', 'oomph-travel-core' ),
-			$reference
-		);
+		$subject   = self::confirm_subject( self::first_name( $d['name'] ), $d['destination_labels'] );
 
 		$lines = array(
 			sprintf( 'Hi %s,', self::first_name( $d['name'] ) ),
@@ -677,6 +673,23 @@ final class Inquiry {
 	/* ------------------------------------------------------------------ */
 	/* Small helpers                                                        */
 	/* ------------------------------------------------------------------ */
+
+	/**
+	 * The confirmation's subject: the traveler's name and the place, never the
+	 * reference (Eric, 2026-12-21). The reference stays in the body. Eric's own
+	 * notice keeps it in the subject: the Oomph Engine reads it there.
+	 *
+	 * @param string[] $places Destination titles they picked.
+	 */
+	public static function confirm_subject( string $first_name, array $places ): string {
+		$place = in_array( count( $places ), array( 1, 2 ), true ) ? implode( ' and ', $places ) : 'next';
+		return sprintf(
+			/* translators: 1: first name, 2: place or places, or "next". */
+			__( '%1$s, your %2$s trip starts here', 'oomph-travel-core' ),
+			$first_name,
+			wp_specialchars_decode( $place, ENT_QUOTES )
+		);
+	}
 
 	/** "OT-123": the reference the traveler and Eric both see. */
 	public static function reference( int $post_id ): string {
